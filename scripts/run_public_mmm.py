@@ -20,9 +20,11 @@ def main() -> None:
     df["trend"] = df["t"] / len(df)
     df["season_sin"] = np.sin(2 * np.pi * df["dayofyear"] / 365.25)
     df["season_cos"] = np.cos(2 * np.pi * df["dayofyear"] / 365.25)
+    df["season_sin2"] = np.sin(4 * np.pi * df["dayofyear"] / 365.25)
+    df["season_cos2"] = np.cos(4 * np.pi * df["dayofyear"] / 365.25)
 
     channels = ["x1", "x2"]
-    controls = ["trend", "season_sin", "season_cos", "event_1", "event_2"]
+    controls = ["trend", "season_sin", "season_cos", "season_sin2", "season_cos2", "event_1", "event_2"]
 
     rolling = rolling_pit_backtest(
         df,
