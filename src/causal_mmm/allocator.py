@@ -66,8 +66,8 @@ def optimize_budget(
     eq_rev = _steady_state_revenue(x0, mmm)
     lift_pct = ((opt_rev - eq_rev) / max(eq_rev, 1e-6)) * 100.0
 
-    # Finite-difference marginal ROAS at optimum (+$100 per channel)
-    eps = 100.0
+    # Scale-invariant finite-difference marginal ROAS at optimum (+1% of total_budget)
+    eps = max(1e-4, 0.01 * float(total_budget))
     marginal: dict[str, float] = {}
     for idx, spec in enumerate(mmm.channels):
         bumped = opt_spend.copy()
