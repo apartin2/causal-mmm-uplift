@@ -64,9 +64,10 @@ def _validate_pit_boundary(history_df: pd.DataFrame, df: pd.DataFrame, date_col:
 class BayesianRidgeMMM:
     """Non-negative MAP Marketing Mix Model with Gaussian prior & Laplace uncertainty."""
 
-    def __init__(self, channels: list[ChannelSpec], prior_std: float = 50000.0) -> None:
+    def __init__(self, channels: list[ChannelSpec], prior_std: float | None = None) -> None:
         self.channels = channels
         self.prior_std = prior_std
+        self.effective_prior_std_: float = 50000.0
         self.channel_betas_: np.ndarray | None = None
         self.channel_stds_: np.ndarray | None = None
         self.control_weights_: np.ndarray | None = None
@@ -112,10 +113,13 @@ class BayesianRidgeMMM:
         n_media = len(self.channels)
         n_ctrl = len(self._control_cols)
 
+        eff_prior_std = self.prior_std if self.prior_std is not None else max(2.0 * float(np.std(y)), 1.0)
+        self.effective_prior_std_ = eff_prior_std
+
         prior_prec = np.zeros(X_full.shape[1])
-        prior_prec[1 : 1 + n_media] = 1.0 / (self.prior_std ** 2)
+        prior_prec[1 : 1 + n_media] = 1.0 / (eff_prior_std ** 2)
         if n_ctrl > 0:
-            prior_prec[1 + n_media :] = 1.0 / (self.prior_std ** 2)
+            prior_prec[1 + n_media :] = 1.0 / (eff_prior_std ** 2)
 
         def neg_log_post_and_grad(theta: np.ndarray) -> tuple[float, np.ndarray]:
             resid = y - X_full @ theta

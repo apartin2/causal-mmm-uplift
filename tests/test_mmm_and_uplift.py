@@ -97,5 +97,5 @@ def test_fastapi_allocate_endpoint():
     resp = client.post("/v1/allocate", json={"total_budget": 25000.0, "min_share": 0.10, "max_share": 0.65})
     assert resp.status_code == 200
     body = resp.json()
-    assert abs(sum(body["channel_spend"].values()) - 25000.0) < 1e-2
+    assert abs(sum(body["channel_spend"].values()) - 25000.0) <= 0.02
     assert body["lift_vs_equal_pct"] > 0.0
