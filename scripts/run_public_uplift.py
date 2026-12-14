@@ -34,6 +34,22 @@ def _evaluate_outcome(df: pd.DataFrame, X: np.ndarray, treatment: np.ndarray, ou
 
     metrics = {name: auuc_and_qini(y_te, t_te, sc, top_frac=0.20) for name, sc in scores.items()}
 
+    # 200-resample paired bootstrap on Qini(X-Learner) - Qini(Naive Propensity)
+    rng = np.random.default_rng(42)
+    n_te = len(y_te)
+    diffs = np.empty(200, dtype=float)
+    for b in range(200):
+        idx = rng.integers(0, n_te, n_te)
+        q_x = auuc_and_qini(y_te[idx], t_te[idx], scores["x_learner"][idx])["qini_coeff"]
+        q_n = auuc_and_qini(y_te[idx], t_te[idx], scores["naive_propensity"][idx])["qini_coeff"]
+        diffs[b] = q_x - q_n
+    bootstrap = {
+        "qini_diff_mean": round(float(np.mean(diffs)), 2),
+        "qini_diff_ci95_low": round(float(np.percentile(diffs, 2.5)), 2),
+        "qini_diff_ci95_high": round(float(np.percentile(diffs, 97.5)), 2),
+        "prob_x_gt_naive": round(float(np.mean(diffs > 0)), 3),
+    }
+
     # Decile uplift breakdown for X-Learner vs. Naive Propensity
     deciles = []
     for name in ("naive_propensity", "x_learner"):
@@ -54,6 +70,7 @@ def _evaluate_outcome(df: pd.DataFrame, X: np.ndarray, treatment: np.ndarray, ou
         "control_rate": round(float(np.mean(y_te[t_te == 0])), 4),
         "treated_rate": round(float(np.mean(y_te[t_te == 1])), 4),
         "metrics": metrics,
+        "paired_bootstrap_x_vs_naive": bootstrap,
         "quintiles": deciles,
     }
 
