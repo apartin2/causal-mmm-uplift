@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import urllib.request
 from pathlib import Path
 
 import numpy as np
@@ -12,6 +13,7 @@ from sklearn.model_selection import StratifiedShuffleSplit
 from causal_mmm import TLearnerUplift, XLearnerUplift, auuc_and_qini
 
 DATA_PATH = Path(__file__).resolve().parents[1] / "data" / "raw" / "hillstrom.csv"
+DATA_URL = "http://www.minethatdata.com/Kevin_Hillstrom_MineThatData_E-MailAnalytics_DataMiningChallenge_2008.03.20.csv"
 
 
 def _evaluate_outcome(df: pd.DataFrame, X: np.ndarray, treatment: np.ndarray, outcome_col: str) -> dict:
@@ -76,6 +78,9 @@ def _evaluate_outcome(df: pd.DataFrame, X: np.ndarray, treatment: np.ndarray, ou
 
 
 def main() -> None:
+    if not DATA_PATH.exists():
+        DATA_PATH.parent.mkdir(parents=True, exist_ok=True)
+        urllib.request.urlretrieve(DATA_URL, DATA_PATH)
     df = pd.read_csv(DATA_PATH)
     # Treatment: any email (Mens or Womens E-Mail) vs. No E-Mail (64,000 customers)
     treatment = (df["segment"] != "No E-Mail").astype(int).to_numpy()

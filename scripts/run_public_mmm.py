@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import urllib.request
 from pathlib import Path
 
 import numpy as np
@@ -12,9 +13,13 @@ from causal_mmm import BayesianRidgeMMM, optimize_budget
 from causal_mmm.mmm import rolling_pit_backtest, select_channel_specs_in_fold
 
 DATA_PATH = Path(__file__).resolve().parents[1] / "data" / "raw" / "mmm_example.csv"
+DATA_URL = "https://raw.githubusercontent.com/pymc-labs/pymc-marketing/main/data/mmm_example.csv"
 
 
 def main() -> None:
+    if not DATA_PATH.exists():
+        DATA_PATH.parent.mkdir(parents=True, exist_ok=True)
+        urllib.request.urlretrieve(DATA_URL, DATA_PATH)
     df = pd.read_csv(DATA_PATH)
     df["date_week"] = pd.to_datetime(df["date_week"])
     df["trend"] = df["t"] / len(df)
